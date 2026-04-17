@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "type": "venta",
+    "description": "Volkswagen Jetta Clásico marcado como vendido.",
+    "user": "Administrador Nexus",
+    "vehicleId": "VH-1005",
+    "timestamp": "2026-03-11T16:32:00"
+  },
+  {
+    "id": 2,
+    "type": "apartado",
+    "description": "Volkswagen Pointer quedó apartado por cliente prospecto.",
+    "user": "Administrador Nexus",
+    "vehicleId": "VH-1004",
+    "timestamp": "2026-03-11T10:20:00"
+  },
+  {
+    "id": 3,
+    "type": "mantenimiento",
+    "description": "Chevrolet Monza enviado a taller para suspensión.",
+    "user": "Administrador Nexus",
+    "vehicleId": "VH-1002",
+    "timestamp": "2026-03-10T09:10:00"
+  },
+  {
+    "id": 4,
+    "type": "registro",
+    "description": "Alta de Chevrolet Aveo en inventario.",
+    "user": "Administrador Nexus",
+    "vehicleId": "VH-1006",
+    "timestamp": "2026-03-06T13:20:00"
+  },
+  {
+    "id": 5,
+    "type": "registro",
+    "description": "Alta de Nissan Tsuru en inventario.",
+    "user": "Administrador Nexus",
+    "vehicleId": "VH-1003",
+    "timestamp": "2026-03-05T12:15:00"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "name": "Administrador Nexus",
+    "role": "Administrador",
+    "passwordHash": "0a5bc3e342432f1bad92ffd51b785343ec72906cdba6a26131060b008e786656",
+    "isActive": true,
+    "lastLoginAt": "2026-03-25T17:38:14.746Z"
+  }
+]

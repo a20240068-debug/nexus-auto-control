@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus API Consumer</title>
+  <style>
+    :root {
+      --bg1: #040611;
+      --bg2: #0a1630;
+      --card: #151d3c;
+      --line: #2a3766;
+      --txt: #ecf0ff;
+      --muted: #98a5d0;
+      --ok: #35ce8f;
+      --bad: #ff6780;
+      --accent: #4de1ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color: var(--txt);
+      background:
+        radial-gradient(900px 500px at 10% 0%, #10204f, transparent 55%),
+        radial-gradient(700px 500px at 90% 20%, #191d66, transparent 50%),
+        linear-gradient(140deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 30px;
+    }
+
+    .hint { color: var(--muted); margin-bottom: 18px; }
+
+    .panel {
+      background: rgba(21, 29, 60, 0.82);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(5px);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: flex-end;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input, select, button {
+      border: 1px solid var(--line);
+      background: #0a1430;
+      color: var(--txt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    button {
+      cursor: pointer;
+      border-color: #4de1ff;
+      background: linear-gradient(130deg, #3a4a91, #0c6da5);
+      font-weight: bold;
+    }
+
+    button.ghost {
+      background: #13214a;
+      border-color: var(--line);
+      font-weight: normal;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      background: #0f1742;
+      border: 1px solid #26346f;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .metric h3 { margin: 0; font-size: 14px; color: var(--muted); }
+    .metric .value { margin-top: 8px; font-size: 24px; font-weight: 700; }
+    .small { font-size: 12px; color: var(--muted); }
+
+    .status {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+    }
+
+    .ok { background: rgba(53, 206, 143, 0.1); border-color: rgba(53, 206, 143, 0.4); color: var(--ok); }
+    .bad { background: rgba(255, 103, 128, 0.1); border-color: rgba(255, 103, 128, 0.4); color: var(--bad); }
+
+    .scroll {
+      max-height: 220px;
+      overflow: auto;
+      background: #0a1430;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      white-space: pre-wrap;
+      color: #b9c5ff;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #27356b;
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    td { color: #dbe2ff; }
+    .tag {
+      display: inline-block;
+      border: 1px solid #4de1ff44;
+      color: #6fe6ff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+    }
+
+    @media (max-width: 760px) {
+      .toolbar { flex-direction: column; }
+      .toolbar > * { width: 100%; }
+      body { padding: 12px; }
+      input, select, button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Nexus API Consumer</h1>
+    <p class="hint">Interfaz para consumir tu API desde cualquier navegador. Cambia baseURL para llamar un dominio remoto.</p>
+
+    <section class="panel">
+      <div id="statusBox" class="status ok">Esperando accion...</div>
+
+      <div class="toolbar">
+        <label>
+          Base URL
+          <input id="baseUrl" type="text" value="" />
+        </label>
+        <button id="loadAll">Cargar todo</button>
+        <button id="loadHealth" class="ghost">Probar /api/health</button>
+        <button id="loadCatalog" class="ghost">Ver /api</button>
+        <button id="loadVehicles" class="ghost">Buscar vehiculos</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0">Resumen dashboard</h2>
+      <div class="grid" id="summaryGrid"></div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0">Estados y actividad</h2>
+      <div class="grid" id="statusGrid"></div>
+      <div id="activityBox" class="scroll"></div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0">Listado de vehiculos</h2>
+      <div class="toolbar">
+        <label>Buscar
+          <input id="vehicleSearch" type="text" placeholder="placa, marca o modelo" />
+        </label>
+        <label>Estatus
+          <select id="vehicleStatus">
+            <option value="">Todos</option>
+            <option>Disponible</option>
+            <option>Apartado</option>
+            <option>En taller</option>
+            <option>Vendido</option>
+          </select>
+        </label>
+        <label>Marca
+          <select id="vehicleBrand">
+            <option value="">Todas</option>
+          </select>
+        </label>
+        <button id="refreshVehicles" class="ghost">Actualizar vehiculos</button>
+      </div>
+      <div class="scroll" style="margin-top:10px">
+        <table>
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Vehiculo</th>
+              <th>Placa</th>
+              <th>Año</th>
+              <th>Estatus</th>
+              <th>Precio</th>
+            </tr>
+          </thead>
+          <tbody id="vehicleBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0">Ultima llamada</h2>
+      <div id="rawBody" class="scroll"></div>
+    </section>
+  </main>
+
+  <script>
+    const baseInput = document.getElementById('baseUrl');
+    const statusBox = document.getElementById('statusBox');
+    const summaryGrid = document.getElementById('summaryGrid');
+    const statusGrid = document.getElementById('statusGrid');
+    const activityBox = document.getElementById('activityBox');
+    const rawBody = document.getElementById('rawBody');
+    const vehicleBody = document.getElementById('vehicleBody');
+    const vehicleSearch = document.getElementById('vehicleSearch');
+    const vehicleStatus = document.getElementById('vehicleStatus');
+    const vehicleBrand = document.getElementById('vehicleBrand');
+
+    baseInput.value = `${window.location.origin}`;
+
+    function setStatus(message, ok = true) {
+      statusBox.className = `status ${ok ? 'ok' : 'bad'}`;
+      statusBox.textContent = message;
+    }
+
+    function toMXN(value) {
+      return new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+        maximumFractionDigits: 0
+      }).format(Number(value || 0));
+    }
+
+    function metricCard(title, value, hint) {
+      return `
+        <article class="metric">
+          <h3>${title}</h3>
+          <div class="value">${value}</div>
+          <div class="small">${hint}</div>
+        </article>
+      `;
+    }
+
+    function metricPair(label, value) {
+      return `<article class="metric"><h3>${label}</h3><div class="value">${value}</div></article>`;
+    }
+
+    async function callApi(path, { method = 'GET', body } = {}) {
+      const url = `${baseInput.value}${path}`;
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const payload = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const message = payload?.message || `Error ${response.status}`;
+        throw new Error(message);
+      }
+
+      return payload;
+    }
+
+    function printRaw(payload) {
+      rawBody.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    function renderSummary(payload) {
+      const data = payload?.data || {};
+      summaryGrid.innerHTML = [
+        metricCard('Total', data.total || 0, 'unidades totales'),
+        metricCard('Disponibles', data.available || 0, 'listas para venta'),
+        metricCard('En taller', data.workshop || 0, 'en proceso'),
+        metricCard('Apartados', data.reserved || 0, 'con reserva'),
+        metricCard('Vendidos', data.sold || 0, 'cerrados'),
+        metricCard('Score promedio', `${data.avgScore || 0}/100`, 'calidad global'),
+        metricCard('Valor inventario', toMXN(data.inventoryValue), 'valor potencial'),
+      ].join('');
+    }
+
+    function renderDistribution(payload) {
+      const dist = payload?.data || {};
+      const entries = Object.entries(dist);
+      statusGrid.innerHTML = entries.length
+        ? entries.map(([key, value]) => metricPair(key, value)).join('')
+        : '<article class="metric"><h3>Sin datos</h3></article>';
+    }
+
+    function renderActivity(payload) {
+      const items = payload?.data || [];
+      activityBox.textContent = '';
+      if (!items.length) {
+        activityBox.textContent = 'Sin movimientos';
+        return;
+      }
+      activityBox.innerHTML = items
+        .map(item => `<div>${item.user || '-'} - ${item.description || '-'} (${item.timestamp || '-'})</div>`)
+        .join('');
+    }
+
+    function fillBrands(vehicles) {
+      const brands = [...new Set(vehicles.map(item => item.brand).filter(Boolean))].sort();
+      vehicleBrand.innerHTML = '<option value="">Todas</option>' + brands.map(b => `<option>${b}</option>`).join('');
+    }
+
+    function renderVehicles(payload) {
+      const rows = payload?.data || [];
+      vehicleBody.innerHTML = rows.map(v => `
+        <tr>
+          <td>${v.id || '-'}</td>
+          <td>${v.brand || '-'} ${v.model || '-'}</td>
+          <td>${v.plate || '-'}</td>
+          <td>${v.year || '-'}</td>
+          <td><span class="tag">${v.status || '-'}</span></td>
+          <td>${toMXN(v.salePrice)}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadHealth() {
+      const payload = await callApi('/api/health');
+      printRaw(payload);
+      setStatus(`Health: ${payload.service} ${payload.status}`);
+      return payload;
+    }
+
+    async function loadCatalog() {
+      const payload = await callApi('/api');
+      printRaw(payload);
+      setStatus(`Catálogo cargado: ${payload.endpoints?.length || 0} endpoints`);
+      return payload;
+    }
+
+    async function loadDashboard() {
+      const [summary, activity, statusDistribution] = await Promise.all([
+        callApi('/api/dashboard/summary'),
+        callApi('/api/dashboard/activity'),
+        callApi('/api/dashboard/status-distribution')
+      ]);
+      renderSummary(summary);
+      renderActivity(activity);
+      renderDistribution(statusDistribution);
+      printRaw({ summary, activity, statusDistribution });
+    }
+
+    async function loadVehicles() {
+      const search = vehicleSearch.value.trim();
+      const status = vehicleStatus.value.trim();
+      const brand = vehicleBrand.value.trim();
+      const query = new URLSearchParams();
+
+      if (search) query.set('search', search);
+      if (status) query.set('status', status);
+      if (brand) query.set('brand', brand);
+
+      const payload = await callApi(`/api/vehicles?${query}`);
+      renderVehicles(payload);
+
+      const allVehicles = await callApi('/api/vehicles');
+      fillBrands(allVehicles.data || []);
+      setStatus(`Vehiculos cargados: ${(payload.data || []).length}`);
+      printRaw(payload);
+    }
+
+    async function loadAll() {
+      try {
+        setStatus('Cargando...');
+        await Promise.all([loadHealth(), loadCatalog(), loadDashboard(), loadVehicles()]);
+      } catch (error) {
+        setStatus(error.message, false);
+        printRaw({ error: error.message });
+      }
+    }
+
+    document.getElementById('loadHealth').addEventListener('click', async () => {
+      try { await loadHealth(); } catch (error) { setStatus(error.message, false); }
+    });
+
+    document.getElementById('loadCatalog').addEventListener('click', async () => {
+      try { await loadCatalog(); } catch (error) { setStatus(error.message, false); }
+    });
+
+    document.getElementById('loadVehicles').addEventListener('click', async () => {
+      try { await loadVehicles(); } catch (error) { setStatus(error.message, false); }
+    });
+
+    document.getElementById('refreshVehicles').addEventListener('click', async () => {
+      try { await loadVehicles(); } catch (error) { setStatus(error.message, false); }
+    });
+
+    document.getElementById('loadAll').addEventListener('click', loadAll);
+
+    vehicleSearch.addEventListener('input', () => {
+      loadVehicles().catch(error => setStatus(error.message, false));
+    });
+
+    vehicleStatus.addEventListener('change', () => {
+      loadVehicles().catch(error => setStatus(error.message, false));
+    });
+
+    vehicleBrand.addEventListener('change', () => {
+      loadVehicles().catch(error => setStatus(error.message, false));
+    });
+
+    loadAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,539 @@
+{
+  "info": {
+    "_postman_id": "d6d1fc0d-9e72-4b1c-9938-3d0bc7b8f1f4",
+    "name": "Nexus Auto Control API",
+    "description": "Coleccion para probar la API de Nexus Auto Control desde Postman. Si corres la app con REQUIRE_AUTH=true, ejecuta primero Auth / Login para guardar el token automaticamente en las variables de la coleccion.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "Admin123*",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vehicleId",
+      "value": "VH-1001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "API Base",
+      "item": [
+        {
+          "name": "Catalog",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Catalog available', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api"
+              ]
+            },
+            "description": "Devuelve el catalogo de endpoints y tambien las ligas para importar Postman."
+          },
+          "response": []
+        },
+        {
+          "name": "Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health check ok', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login success', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const payload = pm.response.json();",
+                  "if (payload && payload.token) {",
+                  "  pm.collectionVariables.set('token', payload.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Guarda el token devuelto en la variable token de la coleccion."
+          },
+          "response": []
+        },
+        {
+          "name": "Me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Session payload returned', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout success', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.collectionVariables.set('token', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "summary"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activity",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/activity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "activity"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Status Distribution",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/status-distribution",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "status-distribution"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vehicles",
+      "item": [
+        {
+          "name": "List Vehicles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const payload = pm.response.json();",
+                  "const firstId = payload && payload.data && payload.data[0] ? payload.data[0].id : null;",
+                  "if (firstId) {",
+                  "  pm.collectionVariables.set('vehicleId', firstId);",
+                  "}",
+                  "",
+                  "pm.test('Vehicles list loaded', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Vehicles Filtered",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicles?status=Disponible&brand=Chevrolet&search=Chevy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicles"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Disponible"
+                },
+                {
+                  "key": "brand",
+                  "value": "Chevrolet"
+                },
+                {
+                  "key": "search",
+                  "value": "Chevy"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Vehicle By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicles",
+                "{{vehicleId}}"
+              ]
+            },
+            "description": "Usa el vehicleId guardado por List Vehicles o el valor por defecto VH-1001."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Vehicle",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Vehicle created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const payload = pm.response.json();",
+                  "const createdId = payload && payload.data ? payload.data.id : null;",
+                  "if (createdId) {",
+                  "  pm.collectionVariables.set('vehicleId', createdId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand\": \"Postman\",\n  \"model\": \"Demo {{$timestamp}}\",\n  \"version\": \"Import 1.0\",\n  \"year\": 2022,\n  \"plate\": \"PM-{{$timestamp}}\",\n  \"vin\": \"PMVIN{{$timestamp}}{{$randomInt}}\",\n  \"engineNumber\": \"PM-ENG-{{$randomInt}}\",\n  \"colorExterior\": \"Gris\",\n  \"colorInterior\": \"Negro\",\n  \"transmission\": \"Manual\",\n  \"fuel\": \"Gasolina\",\n  \"engine\": \"1.6L\",\n  \"cylinders\": 4,\n  \"doors\": 4,\n  \"bodyType\": \"Sedan\",\n  \"traction\": \"Delantera\",\n  \"mileage\": 15000,\n  \"passengerCapacity\": 5,\n  \"mechanicalStatus\": \"Optimo\",\n  \"aestheticStatus\": \"Muy bueno\",\n  \"legalStatus\": \"Liberado\",\n  \"insuranceProvider\": \"Qualitas\",\n  \"insuranceExpiry\": \"2027-12-31\",\n  \"purchasePrice\": 180000,\n  \"reconditioningCost\": 5000,\n  \"salePrice\": 219900,\n  \"minimumPrice\": 210000,\n  \"branch\": \"Postman Lab\",\n  \"lotLocation\": \"API-01\",\n  \"conditionTag\": \"Demo\",\n  \"status\": \"Disponible\",\n  \"origin\": \"Prueba Postman\",\n  \"previousOwners\": 1,\n  \"score\": 97,\n  \"entryDate\": \"2026-03-25\",\n  \"registeredBy\": \"Postman\",\n  \"notes\": \"Unidad creada desde la coleccion de Postman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicles"
+              ]
+            },
+            "description": "Crea una unidad y actualiza la variable vehicleId con el id generado."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Vehicle",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand\": \"Postman\",\n  \"model\": \"Demo actualizado\",\n  \"version\": \"Import 1.1\",\n  \"year\": 2023,\n  \"plate\": \"PM-UPD-{{$timestamp}}\",\n  \"vin\": \"PMVIN-UPD-{{$timestamp}}\",\n  \"engineNumber\": \"PM-ENG-UPD-{{$randomInt}}\",\n  \"colorExterior\": \"Azul\",\n  \"colorInterior\": \"Negro\",\n  \"transmission\": \"Automatica\",\n  \"fuel\": \"Gasolina\",\n  \"engine\": \"2.0L\",\n  \"cylinders\": 4,\n  \"doors\": 4,\n  \"bodyType\": \"Sedan\",\n  \"traction\": \"Delantera\",\n  \"mileage\": 18000,\n  \"passengerCapacity\": 5,\n  \"mechanicalStatus\": \"Optimo\",\n  \"aestheticStatus\": \"Excelente\",\n  \"legalStatus\": \"Liberado\",\n  \"insuranceProvider\": \"AXA\",\n  \"insuranceExpiry\": \"2028-01-15\",\n  \"purchasePrice\": 185000,\n  \"reconditioningCost\": 4200,\n  \"salePrice\": 229900,\n  \"minimumPrice\": 220000,\n  \"branch\": \"Postman Lab\",\n  \"lotLocation\": \"API-02\",\n  \"conditionTag\": \"Demo\",\n  \"status\": \"Apartado\",\n  \"origin\": \"Prueba Postman\",\n  \"previousOwners\": 1,\n  \"score\": 99,\n  \"entryDate\": \"2026-03-25\",\n  \"registeredBy\": \"Postman\",\n  \"notes\": \"Unidad actualizada desde la coleccion de Postman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicles",
+                "{{vehicleId}}"
+              ]
+            },
+            "description": "Ejecuta Create Vehicle primero si no quieres modificar una unidad existente."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Vehicle Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Vendido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicles/{{vehicleId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicles",
+                "{{vehicleId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "overview"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
